@@ -2,7 +2,7 @@
 # N-antibot installer. Puts the `n-antibot` command on this machine in its own virtual environment, so it never
 # touches the system Python. Run it as root to install for the whole machine (recommended on a server):
 #
-#   curl -fsSL https://raw.githubusercontent.com/KrilinZ/N-antibot/main/install.sh | sudo sh
+#   curl -fsSL https://raw.githubusercontent.com/NachoLopezCuadrado/N-antibot/main/install.sh | sudo sh
 #
 # Then:  sudo n-antibot install --site example.com --check-url https://example.com
 #
@@ -28,9 +28,9 @@ fi
 if [ -n "${N_ANTIBOT_SOURCE:-}" ]; then
   source=$N_ANTIBOT_SOURCE
 elif [ -n "${N_ANTIBOT_VERSION:-}" ]; then
-  source="https://github.com/KrilinZ/N-antibot/archive/refs/tags/$N_ANTIBOT_VERSION.tar.gz"
+  source="https://github.com/NachoLopezCuadrado/N-antibot/archive/refs/tags/$N_ANTIBOT_VERSION.tar.gz"
 else
-  source="https://github.com/KrilinZ/N-antibot/archive/refs/heads/main.tar.gz"
+  source="https://github.com/NachoLopezCuadrado/N-antibot/archive/refs/heads/main.tar.gz"
 fi
 
 python=""

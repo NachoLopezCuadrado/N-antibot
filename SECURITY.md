@@ -6,7 +6,7 @@ If you find a security problem in N-antibot (for example, a way to make it block
 API token, or to make the installer damage a configuration), please **do not publish the details in a public
 issue**.
 
-Open an [issue](https://github.com/KrilinZ/N-antibot/issues) that only says you have a security report, without
+Open an [issue](https://github.com/NachoLopezCuadrado/N-antibot/issues) that only says you have a security report, without
 details, and the maintainer will arrange a private channel with you.
 
 ## What to expect

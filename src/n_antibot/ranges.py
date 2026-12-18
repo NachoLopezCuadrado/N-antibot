@@ -15,7 +15,7 @@ from typing import Any, Union
 Network = Union[ipaddress.IPv4Network, ipaddress.IPv6Network]
 
 RIPESTAT_URL = "https://stat.ripe.net/data/announced-prefixes/data.json?resource={asn}&sourceapp=n-antibot"
-USER_AGENT = "n-antibot (+https://github.com/KrilinZ/N-antibot)"
+USER_AGENT = "n-antibot (+https://github.com/NachoLopezCuadrado/N-antibot)"
 
 
 class FetchError(RuntimeError):

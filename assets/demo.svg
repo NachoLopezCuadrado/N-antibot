@@ -6,7 +6,7 @@
 <circle cx="28" cy="23" r="6" fill="#ff5f57"/><circle cx="48" cy="23" r="6" fill="#febc2e"/><circle cx="68" cy="23" r="6" fill="#28c840"/>
 <text x="500" y="27" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" fill="#8b949e">n-antibot</text>
 <g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5" xml:space="preserve">
-<text x="26" y="62"><tspan fill="#3fb950" font-weight="700">$ </tspan><tspan fill="#e6edf3" font-weight="600">curl -fsSL https://raw.githubusercontent.com/KrilinZ/N-antibot/main/install.sh | sudo sh</tspan></text>
+<text x="26" y="62"><tspan fill="#3fb950" font-weight="700">$ </tspan><tspan fill="#e6edf3" font-weight="600">curl -fsSL https://raw.githubusercontent.com/NachoLopezCuadrado/N-antibot/main/install.sh | sudo sh</tspan></text>
 <text x="26" y="84" fill="#8b949e">n-antibot: using Python 3.12.3, installing into /opt/n-antibot</text>
 <text x="26" y="106" fill="#c9d1d9">n-antibot: installed n-antibot 0.6.0</text>
 <text x="26" y="150"><tspan fill="#3fb950" font-weight="700">$ </tspan><tspan fill="#e6edf3" font-weight="600">sudo n-antibot install --site example.com --check-url https://example.com</tspan></text>
