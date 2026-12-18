@@ -8,12 +8,12 @@
 
 Sin cuentas · sin claves · sin JavaScript en tu web · código abierto (MIT)
 
-[![Versión](https://img.shields.io/github/v/tag/KrilinZ/N-antibot?label=versi%C3%B3n&color=7c3aed&sort=semver)](https://github.com/KrilinZ/N-antibot/releases)
-[![CI](https://github.com/KrilinZ/N-antibot/actions/workflows/ci.yml/badge.svg)](https://github.com/KrilinZ/N-antibot/actions/workflows/ci.yml)
+[![Versión](https://img.shields.io/github/v/tag/NachoLopezCuadrado/N-antibot?label=versi%C3%B3n&color=7c3aed&sort=semver)](https://github.com/NachoLopezCuadrado/N-antibot/releases)
+[![CI](https://github.com/NachoLopezCuadrado/N-antibot/actions/workflows/ci.yml/badge.svg)](https://github.com/NachoLopezCuadrado/N-antibot/actions/workflows/ci.yml)
 [![Pruebas](https://img.shields.io/badge/pruebas-con%20servidores%20reales-22c55e)](#-pruebas)
-[![Licencia MIT](https://img.shields.io/github/license/KrilinZ/N-antibot?label=licencia&color=2563eb)](LICENSE)
-[![Último cambio](https://img.shields.io/github/last-commit/KrilinZ/N-antibot?label=%C3%BAltimo%20cambio&color=2563eb)](https://github.com/KrilinZ/N-antibot/commits/main)
-[![Estrellas](https://img.shields.io/github/stars/KrilinZ/N-antibot?style=flat&label=estrellas&color=f59e0b)](https://github.com/KrilinZ/N-antibot/stargazers)
+[![Licencia MIT](https://img.shields.io/github/license/NachoLopezCuadrado/N-antibot?label=licencia&color=2563eb)](LICENSE)
+[![Último cambio](https://img.shields.io/github/last-commit/NachoLopezCuadrado/N-antibot?label=%C3%BAltimo%20cambio&color=2563eb)](https://github.com/NachoLopezCuadrado/N-antibot/commits/main)
+[![Estrellas](https://img.shields.io/github/stars/NachoLopezCuadrado/N-antibot?style=flat&label=estrellas&color=f59e0b)](https://github.com/NachoLopezCuadrado/N-antibot/stargazers)
 
 [![Python 3.9 – 3.14](https://img.shields.io/badge/python-3.9%20%E2%80%93%203.14-3776ab?logo=python&logoColor=white)](#-compatibilidad)
 [![Linux · macOS · Windows](https://img.shields.io/badge/Linux%20%C2%B7%20macOS%20%C2%B7%20Windows-probado-0ea5e9)](#-compatibilidad)
@@ -76,7 +76,7 @@ Sin cuentas · sin claves · sin JavaScript en tu web · código abierto (MIT)
 En el servidor de tu web (Caddy, nginx o Apache):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/KrilinZ/N-antibot/main/install.sh | sudo sh
+curl -fsSL https://raw.githubusercontent.com/NachoLopezCuadrado/N-antibot/main/install.sh | sudo sh
 ```
 
 ```bash
@@ -610,13 +610,13 @@ La documentación completa está en [`docs/es/`](docs/es/README.md). Cada guía 
 Lo más corto es el [script de dos pasos](#-instalar-en-2-pasos). Si prefieres instalarlo tú con `pip`:
 
 ```bash
-pip install git+https://github.com/KrilinZ/N-antibot.git
+pip install git+https://github.com/NachoLopezCuadrado/N-antibot.git
 ```
 
 O aislado, con [pipx](https://pipx.pypa.io/):
 
 ```bash
-pipx install git+https://github.com/KrilinZ/N-antibot.git
+pipx install git+https://github.com/NachoLopezCuadrado/N-antibot.git
 ```
 
 Para fijar una versión concreta añade la etiqueta al final: `...N-antibot.git@v0.12.0`.
@@ -1048,7 +1048,7 @@ No hace falta instalar nada en la máquina del servidor si generas el archivo en
 ## 🧬 Compatibilidad
 
 Estas son las versiones con las que se ejecutan las pruebas en cada cambio
-([integración continua](https://github.com/KrilinZ/N-antibot/actions/workflows/ci.yml)). Lo que no aparece aquí no
+([integración continua](https://github.com/NachoLopezCuadrado/N-antibot/actions/workflows/ci.yml)). Lo que no aparece aquí no
 está probado, aunque pueda funcionar.
 
 | Pieza | Versiones probadas | Cómo |
@@ -1077,7 +1077,7 @@ está probado, aunque pueda funcionar.
 ## 🧪 Pruebas
 
 ```bash
-git clone https://github.com/KrilinZ/N-antibot.git && cd N-antibot
+git clone https://github.com/NachoLopezCuadrado/N-antibot.git && cd N-antibot
 pip install -e . pytest ruff
 pytest -q
 node --test tests/node/n-antibot.test.mjs
@@ -1168,7 +1168,7 @@ Mira en tus registros de acceso las IP que más peticiones hacen y búscalas en
 
 ## 🗺️ Hoja de ruta
 
-Ideas, sin fecha comprometida. Si alguna te hace falta, [dilo en una incidencia](https://github.com/KrilinZ/N-antibot/issues).
+Ideas, sin fecha comprometida. Si alguna te hace falta, [dilo en una incidencia](https://github.com/NachoLopezCuadrado/N-antibot/issues).
 
 | Idea | Estado |
 |---|---|
@@ -1214,7 +1214,7 @@ Las propuestas son bienvenidas, sobre todo:
 
 - **Robots o redes nuevas**, con una referencia de por qué merecen estar (registros, documentación del robot).
 - **Salidas para otros servidores** (HAProxy, Traefik, IIS).
-- **Errores**: abre una [incidencia](https://github.com/KrilinZ/N-antibot/issues) con tu configuración y la salida.
+- **Errores**: abre una [incidencia](https://github.com/NachoLopezCuadrado/N-antibot/issues) con tu configuración y la salida.
 
 Antes de enviar cambios, ejecuta `pytest -q` y `ruff check src tests`. Más detalle en [CONTRIBUTING.md](CONTRIBUTING.md).
 

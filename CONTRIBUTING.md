@@ -5,7 +5,7 @@ Thank you for helping. Proposals are welcome in English or Spanish.
 ## Set up
 
 ```bash
-git clone https://github.com/KrilinZ/N-antibot.git && cd N-antibot
+git clone https://github.com/NachoLopezCuadrado/N-antibot.git && cd N-antibot
 python3 -m venv .venv && . .venv/bin/activate
 pip install -e . pytest ruff
 pytest -q
