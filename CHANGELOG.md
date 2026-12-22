@@ -28,6 +28,8 @@ All notable changes to N-antibot. Versions follow [semantic versioning](https://
   keeps them out of the default lists.
 - Cloudflare: when the fingerprint rules already need `matches` (Business plan), the robot names go in one regular
   expression instead of one `contains` each, so the defaults with `client_hints` stay under 4,096 characters.
+- Caches of downloaded lists: a copy written a moment ago whose date is up to 2 seconds ahead of the clock (Windows)
+  counts as fresh again, so a second run does not download it twice. With `ttl = 0` nothing is ever taken as fresh.
 - Not covered: an empty User-Agent (567 requests in that log, 555 of them probes). Health checks and some webhooks
   send none, so cutting it is left to each site.
 
