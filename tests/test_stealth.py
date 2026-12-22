@@ -131,6 +131,7 @@ def stealth_cfg(fmt: str = "caddy", **extra):
         "languages": [FIXED],
         "client_hints": True,
         "borrowed_accept": True,
+        "truncated_agent": True,
     }
     body.update(extra)
     return from_dict(
@@ -527,6 +528,61 @@ def test_borrowed_accept_is_written_for_every_server(fmt):
         assert stealth.BORROWED_ACCEPT_RULE in text
 
 
+# User-Agents cut short, as seen on a small business site in December 2026 (most of them asked for wp-login.php,
+# .env and similar), and User-Agents that only look short: real browsers, apps and robots that declare themselves.
+TRUNCATED_UAS = [
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+    "Mozilla/5.0",
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15",
+]
+NOT_TRUNCATED_UAS = [
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (X11; Linux x86_64; rv:148.0) Gecko/20100101 Firefox/148.0",
+    "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148",
+    "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+    "Mozilla/5.0 (compatible; research)",
+    "Mozilla/5.0 (compatible; Google-InspectionTool/1.0)",
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Edg/159.0.0.0",
+    "curl/8.7.1",
+    "",
+]
+
+
+def truncated_cfg(fmt: str = "caddy"):
+    return from_dict(
+        {
+            "networks": {"presets": []},
+            "robots": {"presets": []},
+            "output": {"format": fmt},
+            "stealth": {"truncated_agent": True},
+        }
+    )
+
+
+def test_truncated_agent_cuts_a_user_agent_cut_short_and_nothing_else():
+    cfg = truncated_cfg()
+    assert not cfg.needs_chrome_versions()
+    assert [r.name for r in cfg.stealth_rules(None)] == [stealth.TRUNCATED_AGENT_RULE]
+    for ua in TRUNCATED_UAS:
+        for proto, https in (("HTTP/1.1", True), ("HTTP/2", True), ("HTTP/1.1", False)):
+            assert would_cut(cfg, ua, {}, proto, https) == stealth.TRUNCATED_AGENT_RULE, ua
+        assert would_cut(cfg, ua, {"Signature-Agent": '"https://chatgpt.com"'}, "HTTP/2") is None
+    for ua in NOT_TRUNCATED_UAS:
+        assert would_cut(cfg, ua, {}, "HTTP/1.1") is None, ua
+    for req in stealth.REAL_BROWSERS:
+        ua, headers = stealth.sample(req, 159)
+        assert would_cut(cfg, ua, headers, req.protocol, req.https) is None, req.label
+
+
+@pytest.mark.parametrize("fmt", ["caddy", "nginx", "apache", "cloudflare", "json"])
+def test_truncated_agent_is_written_for_every_server(fmt):
+    text = generate(truncated_cfg(fmt), fetch=lambda a, **_: [], chrome=CHROME_VERSIONS)
+    assert "AppleWebKit/" in text
+    if fmt != "cloudflare":
+        assert stealth.TRUNCATED_AGENT_RULE in text
+
+
 def node_fixture() -> str:
     cfg = stealth_cfg("json")
     import n_antibot.ai as ai
@@ -763,6 +819,12 @@ def test_server_cuts_the_impostor_and_lets_everyone_else_in(https_server, reques
     assert curl(port, REAL_UA, {**REAL_HEADERS, "Accept": stealth.CHROME_ACCEPT}, http2=h2) == 200
     applebot = BORROWED_UAS[0] + " (Applebot/0.1; +http://www.apple.com/go/applebot)"
     assert curl(port, applebot, BORROWED_HEADERS, http2=h2) == 200
+    # A User-Agent cut short is cut, over HTTPS and on plain HTTP; one that only looks short is not.
+    for ua in TRUNCATED_UAS:
+        assert curl(port, ua, {}, http2=h2) == cut, ua
+        assert curl(plain, ua, {}, http2=False, https=False) == cut, ua
+    for ua in NOT_TRUNCATED_UAS[:-1]:  # curl cannot send an empty User-Agent with -A
+        assert curl(port, ua, REAL_HEADERS, http2=h2) == 200, ua
 
 
 @pytest.mark.parametrize("https_server", SERVERS, indirect=True)

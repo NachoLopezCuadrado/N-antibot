@@ -434,13 +434,20 @@ def cloudflare(bl: Blocklist, cfg: Config) -> str:
         block.append("ip.src.asnum in {" + " ".join(a[2:] for a in bl.asns) + "}")
     if bl.manual_block:
         block.append("ip.src in {" + " ".join(bl.manual_block) + "}")
-    block += [f'lower(http.user_agent) contains "{a.lower()}"' for a in bl.agents]
+    stealth_expr = _cf_stealth(bl) if bl.stealth else ""
+    if bl.agents and " matches " in stealth_expr:
+        # The fingerprint rules already need `matches` (Business plan): one regex for every robot name is far shorter
+        # than one `contains` per name, and keeps the expression under Cloudflare's 4096 characters. Robot names are
+        # letters, digits, "_" and "-" only, so they need no escaping.
+        block.append('lower(http.user_agent) matches "(' + "|".join(a.lower() for a in bl.agents) + ')"')
+    else:
+        block += [f'lower(http.user_agent) contains "{a.lower()}"' for a in bl.agents]
     if bl.ads_asns:
         # Data-center networks are only cut when the request is a paid ad click (it carries a click identifier).
         click = " or ".join(f'http.request.uri.query contains "{name}="' for name in AD_CLICK_PARAMS)
         block.append("(ip.src.asnum in {" + " ".join(a[2:] for a in bl.ads_asns) + "} and (" + click + "))")
-    if bl.stealth:
-        block.append(_cf_stealth(bl))
+    if stealth_expr:
+        block.append(stealth_expr)
     expr = "(" + " or ".join(block) + ")"
     if cfg.ai_protect:
         expr += " and not cf.client.bot"  # Cloudflare's own list of verified search engines and AI crawlers

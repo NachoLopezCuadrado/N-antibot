@@ -84,10 +84,70 @@ def test_fetch_recovers_after_one_failure():
 
 
 # ---------------------------------------------------------------- config
+# Seen on a small business site, 9-22 December 2026. The default lists cut the first group and never the second.
+SEEN_HARMFUL = [
+    "ccrawl/1.0 (company cache; respects robots.txt)",
+    "MirendilBot/1.0 (+https://crawler.mirendil.dev/bot)",
+    "tphotobot/0.1 (+https://crawler.estidraft.com/bot)",
+    "LivelapBot/0.2 (http://site.livelap.com/crawler)",
+    "Mozilla/5.0 (compatible; VelenPublicWebCrawler/1.0; +https://velen.io)",
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64; trendictionbot0.5.0; trendiction search; http://www.trendiction.de/bot)",
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36 "
+    "Edg/140.0.0.0; 360Spider",
+    "DomainMetaDataBot/1.0 (+https://domainmetadata.com/bot)",
+    "webzio (+https://webz.io/bot.html)",
+    "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ShapBot/0.1.0",
+    "Mozilla/5.0 (compatible; Kaupr/1.0; +https://kaupr.com/about/crawler)",
+    "Mozilla/5.0 (compatible; SolvedEarthPriceBot/2.0; +https://solved.earth)",
+    "addrbook-probe/1 (+https://addrbook.com/probe)",
+    "Mechanize/2.8.1 Ruby/3.4.13p195 (http://github.com/sparklemotion/mechanize/)",
+    "Mozilla/5.0 (compatible; CensysInspect/1.1; +https://about.censys.io/)",
+    "Mozilla/5.0 (compatible; InternetMeasurement/1.0; +https://internet-measurement.com/)",
+    "Hello from Palo Alto Networks, find out more about our scans in "
+    "https://docs-cortex.paloaltonetworks.com/r/1/Cortex-Xpanse/Scanning-activity",
+    "Mozilla/5.0 (compatible; CMS-Checker/1.0; +https://example.com)",
+    "nemesiis/2.0 (CVE-2026-142748)",
+    "Mozlila/5.0 (Linux; Android 7.0; SM-G892A Bulid/NRD90M; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 "
+    "Chrome/60.0.3112.107 Moblie Safari/537.36",
+]
+SEEN_WELCOME = [
+    "HatchFeed/1.0 (+https://agent.meta.ai; link preview)",
+    "meta-webindexer/1.1 (+https://developers.facebook.com/docs/sharing/webmasters/crawler)",
+    "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; KeenableBot/1.0; +https://keenable.ai/bot)",
+    "Mozilla/5.0 (compatible; ExaSearchBot/1.0; +https://crawler.exa.ai/)",
+    "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Reflectionbot/1.0; +https://reflection.ai/bot) "
+    "Chrome/159.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (compatible; ElevenlabsCrawler/1.0; +https://elevenlabs.io/docs/bots)",
+    "Mozilla/5.0 (compatible; ibou-search/2.0; +https://ibou.com/crawlers.html)",
+    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko; compatible; Claude-Agent/1.0) "
+    "Chrome/158.0.0.0 Safari/537.36",
+    "Claude-User (claude-code/2.1.346; +https://support.anthropic.com/)",
+    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36 "
+    "(Stripebot/1.0; +https://docs.stripe.com/stripebot-crawler)",
+    "LinkedInBot/1.0 (compatible; Mozilla/5.0; Apache-HttpClient +http://www.linkedin.com)",
+    "Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)",
+    "TelegramBot (like TwitterBot)",
+    "WhatsApp/2",
+    "Mozilla/5.0 (compatible; Pinterestbot/1.0; +http://www.pinterest.com/bot.html)",
+    "Mozilla/5.0 (compatible; archive.org_bot +http://archive.org/details/archive.org_bot) Zeno/35de2ea warc/v0.8.107",
+    "Validator.nu/LV https://validator.w3.org/services",
+    "W3C-checklink/5.0.0",
+    "Googlebot-Image/1.0",
+    "Google-Lens",
+    "Mozilla/5.0 (compatible; Baiduspider-render/2.0; +http://www.baidu.com/search/spider.html)",
+]
+
+
+def test_default_lists_cut_the_bots_seen_in_december_and_spare_the_welcome_ones():
+    cfg = Config().validate()
+    assert [ua for ua in SEEN_HARMFUL if not cfg.blocks_agent(ua)] == []
+    assert [ua for ua in SEEN_WELCOME if cfg.blocks_agent(ua)] == []
+
+
 def test_defaults_are_valid_and_cover_the_original_brake():
     cfg = Config().validate()
     assert cfg.all_asns() == ("AS132203", "AS45090")
-    assert len(cfg.agents()) == 18
+    assert len(cfg.agents()) == 38
     assert "/.well-known/*" in cfg.exclude_paths
 
 

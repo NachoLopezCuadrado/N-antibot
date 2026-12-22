@@ -222,6 +222,14 @@ FIREFOX_OR_SAFARI_UA = (
     r"|AppleWebKit/[0-9.]+ \(KHTML, like Gecko\) Version/[0-9.]+ (Mobile/[0-9A-Za-z]+ )?Safari/[0-9.]+$)"
 )
 
+# ---- User-Agent cut short ------------------------------------------------------------------------------------------
+# Every browser writes its product after the platform: "... AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159..." or
+# "... Gecko/20100101 Firefox/148.0". A User-Agent that stops at "Mozilla/5.0", at the platform or at
+# "AppleWebKit/537.36" was typed by a program. A robot that declares itself in the parentheses ("compatible;",
+# "bot"...) is never cut: the guards come first.
+TRUNCATED_AGENT_RULE = "user-agent-cut-short"
+TRUNCATED_UA = r"^Mozilla/5\.0( \([^)]*\))?( AppleWebKit/[0-9.]+)?$"
+
 # Ready-made rules. All opt-in: list them under [stealth] presets.
 FINGERPRINT_PRESETS: dict[str, Fingerprint] = {
     f.name: f
@@ -693,6 +701,11 @@ def future_rule(versions: Mapping[str, int], margin: int) -> Rule:
 
 def referer_rule(domains: tuple[str, ...]) -> Rule:
     return Rule("referer-spam", referer_regex=referer_regex(domains), referer_domains=domains)
+
+
+def truncated_agent_rule() -> Rule:
+    """A User-Agent that is only "Mozilla/5.0", optionally with the platform and "AppleWebKit/n", and nothing else."""
+    return Rule(TRUNCATED_AGENT_RULE, TRUNCATED_UA)
 
 
 def borrowed_accept_rule() -> Rule:
