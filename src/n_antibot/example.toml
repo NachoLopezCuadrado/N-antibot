@@ -68,6 +68,8 @@ future_chrome = false
 future_margin = 2
 # Referer-spam domains, e.g. ["spam.example"]. Also caught inside a redirect such as /url?q=http://spam.example/.
 referers = []
+# Cut a User-Agent cut short: "Mozilla/5.0", the platform or "AppleWebKit/n" and nothing more. Typed by a program.
+truncated_agent = false
 
 # Your own rule: every condition you set must hold. Uncomment and adapt.
 # [[stealth.fingerprint]]

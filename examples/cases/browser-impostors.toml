@@ -15,4 +15,6 @@ future_chrome = true
 client_hints = true
 # Chrome's Accept (it asks for signed exchanges) under the name of Safari or Firefox, which never send it (0.12.0).
 borrowed_accept = true
+# A User-Agent cut short: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36" and nothing more (0.13.0).
+truncated_agent = true
 referers = []

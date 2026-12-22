@@ -2,6 +2,37 @@
 
 All notable changes to N-antibot. Versions follow [semantic versioning](https://semver.org/).
 
+## 0.13.0 (2026-12-22)
+
+- **Robots seen in December 2026.** Read from two weeks of a small business site's access log (103,000 requests,
+  9-22 December), sorting what declares itself, what loads a page like a person and what only probes for flaws.
+  - `aggressive-crawlers` (default) adds 13 data and price harvesters that sent no visitor: ccrawl, MirendilBot,
+    tphotobot, LivelapBot, VelenPublicWebCrawler, trendictionbot, 360Spider, DomainMetaDataBot, webzio, ShapBot, Kaupr,
+    SolvedEarthPriceBot and addrbook-probe.
+  - `vulnerability-scanners` (default) adds CensysInspect, InternetMeasurement, Cortex-Xpanse (Palo Alto Networks),
+    CMS-Checker, nemesiis (47 requests, 46 of them for known flaws) and Mozlila, a probe that misspells an old Android
+    WebView ("Mozlila/5.0 ... Bulid ... Moblie Safari"): 35 of its 36 requests were probes.
+  - `scraping-libraries` (default) adds Mechanize (Ruby).
+  - `seo-tools` (opt-in) adds AhrefsSiteAudit, SiteAuditBot (Semrush), SERankingBacklinksBot, SEOkicks and SEOJuice.
+  - New opt-in preset `js-http-libraries`: axios, node-fetch and undici. Not on by default: webhooks and integrations
+    often use them.
+- **A User-Agent cut short (`[stealth] truncated_agent = true`).** Every browser writes its product after the
+  platform. A User-Agent that stops at `Mozilla/5.0`, at the platform or at `AppleWebKit/537.36` was typed by a program
+  (rule `user-agent-cut-short`). In the same log `Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36` made
+  4,725 requests from 16 addresses, 2,992 of them for `wp-login.php`, `.env` and the like; a bare `Mozilla/5.0`, 115
+  more. Over any protocol, also plain HTTP. A robot that declares itself in the parentheses (`compatible;`, `bot`...)
+  is never cut.
+- Left out on purpose, because they bring visitors or answers: Meta's link previews (`HatchFeed`, `meta-webindexer`),
+  AI search and assistants (`KeenableBot`, `ExaSearchBot`, `Reflectionbot`, `ElevenlabsCrawler`, `Claude-Agent`),
+  `ibou-search`, Stripe, LinkedIn, Slack, Telegram, WhatsApp, Pinterest, archive.org and the W3C validators. A test
+  keeps them out of the default lists.
+- Cloudflare: when the fingerprint rules already need `matches` (Business plan), the robot names go in one regular
+  expression instead of one `contains` each, so the defaults with `client_hints` stay under 4,096 characters.
+- Caches of downloaded lists: a copy written a moment ago whose date is up to 2 seconds ahead of the clock (Windows)
+  counts as fresh again, so a second run does not download it twice. With `ttl = 0` nothing is ever taken as fresh.
+- Not covered: an empty User-Agent (567 requests in that log, 555 of them probes). Health checks and some webhooks
+  send none, so cutting it is left to each site.
+
 ## 0.12.0 (2026-11-29)
 
 - **Chrome's `Accept` under another browser's name (`[stealth] borrowed_accept = true`).** Only Chromium asks for

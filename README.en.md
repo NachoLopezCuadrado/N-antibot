@@ -44,7 +44,15 @@ No accounts · no keys · no JavaScript on your site · open source (MIT)
 ---
 
 > [!NOTE]
-> **🆕 New in 0.12.0 (2026-11-29): Chrome's `Accept` under the name of Safari or Firefox.** Only Chromium asks for
+> **🆕 New in 0.13.0 (2026-12-22): December's robots.** Read from two weeks of a small business site's log (103,000
+> requests). By default 13 data and price harvesters that brought no visitor are cut, six more flaw scanners (Censys,
+> Palo Alto Networks, `nemesiis`, the fake `Mozlila`...) and Mechanize. With `truncated_agent = true` a User-Agent cut
+> short (`Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36` and nothing more) is cut: 4,725 requests from
+> 16 addresses, 2,992 of them looking for `wp-login.php` or `.env`. Meta's link previews, AI search engines, Stripe
+> and social networks still get in.
+> [User-Agent cut short](docs/en/browser-impostors.md#user-agent-cut-short) · [All changes](CHANGELOG.md)
+>
+> **In 0.12.0: Chrome's `Accept` under the name of Safari or Firefox.** Only Chromium asks for
 > signed exchanges: the `Accept` of its pages ends in `application/signed-exchange;v=b3;q=0.7`. Safari and Firefox
 > never send it. With `borrowed_accept = true` a "Safari" or a "Firefox" that carries it is cut: a program that kept
 > Chrome's headers and changed only the name. It came from a real shop's log, hours after its fake Chromes were cut:
@@ -309,6 +317,7 @@ always over HTTP/1.1, with the fixed `Accept-Language` `zh-CN,zh;q=0.9,en;q=0.8`
 | A whole language (your decision) | It also cuts people who browse in that language; search engines and AI crawlers pass | `block_languages = [...]` |
 | A `Sec-Ch-Ua` from another Chrome version | Chrome writes in `Sec-Ch-Ua` a made-up brand computed from its version; a bot that copies the headers and changes the number gets it wrong | `client_hints = true` |
 | Chrome's `Accept` in a Safari or a Firefox | Only Chromium asks for signed exchanges (`application/signed-exchange`) in its `Accept`; Safari and Firefox never send it: a program with Chrome's headers and another name | `borrowed_accept = true` |
+| A User-Agent cut short | Every browser writes its product after the platform; one that stops at `Mozilla/5.0`, at the platform or at `AppleWebKit/537.36` was typed by a program | `truncated_agent = true` |
 | A Chrome version that does not exist yet | Newer than today's Canary (read every day from Google's official version API) | `future_chrome = true` |
 | Referer spam | Domains you list, also inside a redirect such as `google.com/url?q=http://domain/` | `referers = [...]` |
 | Your own fingerprint | Protocol, HTTPS, headers with an exact value, missing headers, Chrome N versions behind | `[[stealth.fingerprint]]` |
@@ -398,9 +407,9 @@ like PerimeterX; N-antibot does not see them, and says so in [its limits](#-limi
 | Alibaba Cloud, Huawei Cloud | ✅ allowed | add `alibaba-cloud`, `huawei-cloud` |
 | Ad clicks from data centers (Amazon, Google Cloud, OVH, Hetzner and nine more clouds) | ✅ allowed, and the report counts it as a bot | `[ads] cut = true` cuts them |
 | Any other network (by ASN or by range) | ✅ allowed | `[networks] asns` and `block` |
-| Bytespider, MJ12bot, DotBot, BLEXBot, PetalBot, MegaIndex, SeekportBot | ⛔ cut off | `[robots] presets` / `allow` |
-| python-requests, python-urllib, Go-http-client, Scrapy, aiohttp, libwww-perl | ⛔ cut off | `[robots] allow` |
-| zgrab, masscan, Nuclei, sqlmap, Nikto | ⛔ cut off | `[robots] allow` |
+| Bytespider, MJ12bot, DotBot, BLEXBot, PetalBot, MegaIndex, SeekportBot and 13 data harvesters | ⛔ cut off | `[robots] presets` / `allow` |
+| python-requests, python-urllib, Go-http-client, Scrapy, aiohttp, libwww-perl, Mechanize | ⛔ cut off | `[robots] allow` |
+| zgrab, masscan, Nuclei, sqlmap, Nikto, Censys, Palo Alto Networks and other scanners | ⛔ cut off | `[robots] allow` |
 | AhrefsBot, SemrushBot and other SEO tools | ✅ allowed | add the `seo-tools` preset |
 | GPTBot, ChatGPT, ClaudeBot, PerplexityBot and other AI | ✅ always allowed, by name and by official address | only with `[ai] protect = false` and the `ai-training` preset |
 | Googlebot, Bingbot, DuckDuckBot, Yandex, Applebot | ✅ always allowed | cannot be blocked by mistake |
@@ -616,7 +625,7 @@ Or isolated, with [pipx](https://pipx.pypa.io/):
 pipx install git+https://github.com/NachoLopezCuadrado/N-antibot.git
 ```
 
-To pin a version, append the tag: `...N-antibot.git@v0.12.0`.
+To pin a version, append the tag: `...N-antibot.git@v0.13.0`.
 
 ### 🟦 Caddy setup
 
@@ -766,7 +775,7 @@ n-antibot generate -f json -o n-antibot.json
 
 ```json
 {
-  "generator": "n-antibot 0.12.0",
+  "generator": "n-antibot 0.13.0",
   "generated_on": "2026-11-12",
   "asns": ["AS132203", "AS45090"],
   "ipv4": ["1.12.0.0/14", "1.116.0.0/15", "…"],
@@ -898,10 +907,11 @@ Googlebot, Bingbot and the privacy relays real people use come from them.
 
 | Preset | Default | Fragments | Description |
 |---|:---:|---|---|
-| `aggressive-crawlers` | ✅ | Bytespider, MJ12bot, DotBot, BLEXBot, PetalBot, MegaIndex, SeekportBot | Crawlers that bring no visits and load the site. |
-| `scraping-libraries` | ✅ | python-requests, python-urllib, Go-http-client, Scrapy, aiohttp, libwww-perl | HTTP libraries used by scrapers. No `curl` or `wget`. |
-| `vulnerability-scanners` | ✅ | zgrab, masscan, Nuclei, sqlmap, Nikto | Port and vulnerability scanners. |
-| `seo-tools` | | AhrefsBot, SemrushBot, DataForSeoBot, serpstatbot, Barkrowler | Commercial SEO tools. Blocking them only hides your site from those tools. |
+| `aggressive-crawlers` | ✅ | Bytespider, MJ12bot, DotBot, BLEXBot, PetalBot, MegaIndex, SeekportBot, ccrawl, MirendilBot, tphotobot, LivelapBot, VelenPublicWebCrawler, trendictionbot, 360Spider, DomainMetaDataBot, webzio, ShapBot, Kaupr, SolvedEarthPriceBot, addrbook-probe | Crawlers that bring no visits and load the site. |
+| `scraping-libraries` | ✅ | python-requests, python-urllib, Go-http-client, Scrapy, aiohttp, libwww-perl, Mechanize | HTTP libraries used by scrapers. No `curl` or `wget`. |
+| `js-http-libraries` | | axios, node-fetch, undici | JavaScript HTTP clients. Opt-in: many webhooks and integrations use them. |
+| `vulnerability-scanners` | ✅ | zgrab, masscan, Nuclei, sqlmap, Nikto, CensysInspect, InternetMeasurement, Cortex-Xpanse, CMS-Checker, nemesiis, Mozlila | Port and vulnerability scanners. |
+| `seo-tools` | | AhrefsBot, SemrushBot, DataForSeoBot, serpstatbot, Barkrowler, AhrefsSiteAudit, SiteAuditBot, SERankingBacklinksBot, SEOkicks, SEOJuice | Commercial SEO tools. Blocking them only hides your site from those tools. |
 | `ai-training` | | GPTBot, ClaudeBot, anthropic-ai, CCBot, meta-externalagent, Amazonbot, cohere-ai | AI crawlers. Blocking them takes your site out of AI answers. |
 
 ### Fake-browser fingerprints

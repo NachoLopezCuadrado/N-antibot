@@ -1,5 +1,5 @@
 {
-  "generator": "n-antibot 0.12.0",
+  "generator": "n-antibot 0.13.0",
   "generated_on": "2026-11-26",
   "asns": [],
   "ipv4": [],
@@ -117,6 +117,17 @@
         "matching": {
           "Accept": "application/signed-exchange"
         },
+        "odd": {}
+      },
+      {
+        "name": "user-agent-cut-short",
+        "user_agent_regex": "^Mozilla/5\\.0( \\([^)]*\\))?( AppleWebKit/[0-9.]+)?$",
+        "protocols": [],
+        "https": false,
+        "headers": {},
+        "missing": [],
+        "referer_regex": null,
+        "matching": {},
         "odd": {}
       },
       {

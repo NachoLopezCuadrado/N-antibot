@@ -42,6 +42,7 @@ presets = ["chrome-http1-without-fetch-metadata", "chrome-without-fetch-metadata
 future_chrome = true
 client_hints = true
 borrowed_accept = true
+truncated_agent = true
 referers = []
 ```
 
@@ -66,6 +67,7 @@ sudo caddy reload --config /etc/caddy/Caddyfile
 | `block_languages = ["zh"]` | Cualquier navegador cuyo primer idioma sea uno de esos (`zh` vale para `zh`, `zh-CN`, `zh-TW`…). **Corta también a las personas** que navegan en ese idioma: ver [Idiomas](#idiomas). |
 | `client_hints = true` | Chrome o Edge por HTTPS cuyo `Sec-Ch-Ua` no es el que escribe esa versión. Chrome añade una marca inventada («GREASE») que sale de la versión: la 154 escribe siempre `"Not A(Brand";v="99"` y la 158 `"Not.A/Brand";v="24"`. Un bot que copia el `Sec-Ch-Ua` de una versión y lo pega bajo otra se equivoca. Mira las versiones desde `client_hints_window` (40 por defecto) por detrás de la estable hasta la Canary + 1; fuera de ese tramo no corta. Ver [Client hints](#client-hints). |
 | `borrowed_accept = true` | `User-Agent` de Firefox, o de Safari tal como lo escribe Apple, con un `Accept` que contiene `application/signed-exchange`. Solo Chromium lo pide; Safari y Firefox no lo mandan nunca. Por cualquier protocolo, también HTTP sin cifrar. Ver [El Accept prestado](#el-accept-prestado). |
+| `truncated_agent = true` | `User-Agent` que es solo `Mozilla/5.0`, con la plataforma entre paréntesis o con `AppleWebKit/n` detrás, y nada más. Por cualquier protocolo, también HTTP sin cifrar. Ver [Agente recortado](#agente-recortado). |
 | `future_chrome = true` | Chrome más nuevo que la Canary de hoy + `future_margin` (2 por defecto). La versión se lee de la API oficial de Google (`versionhistory.googleapis.com`) al generar; si no responde, no se escribe nada. |
 | `referers = ["spam.example"]` | El `Referer` contiene ese dominio, también dentro de `google.com/url?q=http://spam.example/` o codificado (`%2F%2Fspam.example`). |
 
@@ -153,6 +155,19 @@ en iPhone (`CriOS/`, `FxiOS/`), los navegadores de dentro de una app (Instagram,
 Firefox, o que imita un iPhone con el modo de dispositivo de las herramientas de desarrollo.
 
 No necesita las versiones de Chrome, así que no descarga nada al generar.
+
+## Agente recortado
+
+Todo navegador escribe su nombre después de la plataforma: `... AppleWebKit/537.36 (KHTML, like Gecko)
+Chrome/159.0.0.0 Safari/537.36` o `... Gecko/20100101 Firefox/148.0`. Un `User-Agent` que se queda en `Mozilla/5.0`,
+en la plataforma (`Mozilla/5.0 (Windows NT 10.0; Win64; x64)`) o en `AppleWebKit/537.36` lo ha escrito un programa.
+En dos semanas del registro de una web de servicios (diciembre de 2026), `Mozilla/5.0 (Windows NT 10.0; Win64; x64)
+AppleWebKit/537.36` hizo 4.725 peticiones desde 16 IP, y 2.992 pedían `wp-login.php`, `.env` y parecidos. Ningún
+navegador de una persona lo mandó.
+
+`truncated_agent = true` los corta (regla `user-agent-cut-short`) por cualquier protocolo. Un robot que se presenta
+entre los paréntesis (`Mozilla/5.0 (compatible; Googlebot/2.1; ...)`) nunca se corta: las protecciones de siempre van
+antes. Un `User-Agent` vacío no entra en esta regla: lo mandan algunas comprobaciones de salud y webhooks.
 
 ## Qué nunca se corta
 

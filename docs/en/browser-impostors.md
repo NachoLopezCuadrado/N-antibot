@@ -42,6 +42,7 @@ presets = ["chrome-http1-without-fetch-metadata", "chrome-without-fetch-metadata
 future_chrome = true
 client_hints = true
 borrowed_accept = true
+truncated_agent = true
 referers = []
 ```
 
@@ -66,6 +67,7 @@ sudo caddy reload --config /etc/caddy/Caddyfile
 | `block_languages = ["zh"]` | Any browser whose first language is one of these (`zh` covers `zh`, `zh-CN`, `zh-TW`...). **It also cuts people** who browse in that language: see [Languages](#languages). |
 | `client_hints = true` | Chrome or Edge over HTTPS whose `Sec-Ch-Ua` is not the one that version writes. Chrome adds a made-up brand ("GREASE") computed from its version: 154 always writes `"Not A(Brand";v="99"` and 158 `"Not.A/Brand";v="24"`. A bot that copies one version's `Sec-Ch-Ua` and pastes it under another gets it wrong. Checks the versions from `client_hints_window` (40 by default) behind stable up to Canary + 1; outside that range it does not cut. See [Client hints](#client-hints). |
 | `borrowed_accept = true` | A `User-Agent` of Firefox, or of Safari exactly as Apple writes it, with an `Accept` that contains `application/signed-exchange`. Only Chromium asks for it; Safari and Firefox never send it. Over any protocol, also plain HTTP. See [The borrowed Accept](#the-borrowed-accept). |
+| `truncated_agent = true` | A User-Agent that is only `Mozilla/5.0`, with the platform in parentheses or with `AppleWebKit/n` after it, and nothing else. Over any protocol, also plain HTTP. See [User-Agent cut short](#user-agent-cut-short). |
 | `future_chrome = true` | Chrome newer than today's Canary + `future_margin` (2 by default). The version is read from Google's official API (`versionhistory.googleapis.com`) when generating; if it does not answer, nothing is written. |
 | `referers = ["spam.example"]` | The `Referer` contains that domain, also inside `google.com/url?q=http://spam.example/` or encoded (`%2F%2Fspam.example`). |
 
@@ -153,6 +155,19 @@ Chrome and Firefox on iPhone (`CriOS/`, `FxiOS/`), in-app browsers (Instagram, F
 or imitating an iPhone with the device mode of the developer tools.
 
 It does not need the Chrome versions, so it downloads nothing when generating.
+
+## User-Agent cut short
+
+Every browser writes its product after the platform: `... AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0
+Safari/537.36` or `... Gecko/20100101 Firefox/148.0`. A User-Agent that stops at `Mozilla/5.0`, at the platform
+(`Mozilla/5.0 (Windows NT 10.0; Win64; x64)`) or at `AppleWebKit/537.36` was typed by a program. In two weeks of a
+small business site's log (December 2026), `Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36` made 4,725
+requests from 16 addresses, and 2,992 of them asked for `wp-login.php`, `.env` and the like. No person's browser sent
+it.
+
+`truncated_agent = true` cuts them (rule `user-agent-cut-short`) over any protocol. A robot that introduces itself in
+the parentheses (`Mozilla/5.0 (compatible; Googlebot/2.1; ...)`) is never cut: the usual guards come first. An empty
+User-Agent is not covered by this rule: some health checks and webhooks send none.
 
 ## What is never cut
 

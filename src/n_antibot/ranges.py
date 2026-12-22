@@ -12,6 +12,10 @@ from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any, Union
 
+# A file written a moment ago can carry a date slightly ahead of time.time() on Windows, whose clock is coarser than
+# file dates. Within this many seconds such a copy still counts as fresh (never with ttl = 0).
+CLOCK_SKEW = 2.0
+
 Network = Union[ipaddress.IPv4Network, ipaddress.IPv6Network]
 
 RIPESTAT_URL = "https://stat.ripe.net/data/announced-prefixes/data.json?resource={asn}&sourceapp=n-antibot"
@@ -130,7 +134,7 @@ def fetch_asn_cached(asn: str, *, ttl: float = 24 * 3600) -> list[str]:
         return fetch_asn(asn)
     path = folder / f"{asn.upper()}.json"
     try:
-        if 0 <= time.time() - path.stat().st_mtime < ttl:
+        if ttl > 0 and -CLOCK_SKEW <= time.time() - path.stat().st_mtime < ttl:
             cached = json.loads(path.read_text(encoding="utf-8"))
             if isinstance(cached, list) and cached and all(isinstance(p, str) for p in cached):
                 return cached
